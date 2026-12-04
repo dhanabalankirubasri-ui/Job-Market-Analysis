@@ -75,7 +75,7 @@ st.divider()
 # 4. AUTOMATIC DATASET LOADING + FILE UPLOAD
 # ==================================================
 
-DATASET_PATH = "Job_postings_2026_sample.csv"
+DATASET_PATH = "Job_postings_2026_sample.csv.csv"
 
 uploaded_file = st.sidebar.file_uploader(
     "📂 Upload Your Own Job Dataset",
