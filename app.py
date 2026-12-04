@@ -71,33 +71,57 @@ st.divider()
 # 4. FILE UPLOAD
 # ==================================================
 
+# ==================================================
+# 4. AUTOMATIC DATASET LOADING + FILE UPLOAD
+# ==================================================
+
+DATASET_PATH = "Job_postings_2026_sample.csv"
+
 uploaded_file = st.sidebar.file_uploader(
-    "📂 Upload Job Dataset",
+    "📂 Upload Your Own Job Dataset",
     type=["csv", "xlsx"]
 )
 
-if uploaded_file is None:
-    st.info("Please upload your CSV or Excel dataset.")
-    st.stop()
-
 try:
-    if uploaded_file.name.lower().endswith(".csv"):
-        df = pd.read_csv(uploaded_file)
+    if uploaded_file is not None:
+
+        # Load user's uploaded dataset
+        if uploaded_file.name.lower().endswith(".csv"):
+            df = pd.read_csv(uploaded_file, low_memory=False)
+        else:
+            df = pd.read_excel(uploaded_file)
+
+        st.success("Your uploaded dataset loaded successfully!")
+
     else:
-        df = pd.read_excel(uploaded_file)
+
+        # Automatically load default GitHub dataset
+        df = pd.read_csv(
+            DATASET_PATH,
+            low_memory=False
+        )
+
+        st.success("Default Job Market Dataset loaded automatically!")
+
+except FileNotFoundError:
+    st.error(
+        "Default dataset not found. Please upload a CSV or Excel file."
+    )
+    st.stop()
 
 except Exception as e:
     st.error(f"File loading error: {e}")
     st.stop()
 
 if df.empty:
-    st.error("Uploaded dataset is empty.")
+    st.error("Dataset is empty.")
     st.stop()
 
 df.columns = df.columns.astype(str).str.strip()
 
-st.success(f"Dataset loaded successfully! {len(df):,} records found.")
-
+st.success(
+    f"Dataset loaded successfully! {len(df):,} records found."
+)
 # ==================================================
 # 5. COLUMN DETECTION
 # ==================================================
